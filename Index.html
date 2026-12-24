@@ -1,0 +1,1461 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>happy birthday mohana!! 🎂</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Caveat:wght@600;700&family=Patrick+Hand&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --paper-cream: #fdf8ee;
+      --paper-lines: #e6dec8;
+      --ink-dark: #26221e;
+      --ink-soft: #575049;
+      --sticky-yellow: #fef08a;
+      --sticky-pink: #fbcfe8;
+      --sticky-blue: #bae6fd;
+      --sticky-mint: #bbf7d0;
+      --coral-pop: #fb7185;
+      --amber-pop: #f59e0b;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      color: var(--ink-dark);
+      background-color: #f6efe2;
+      /* Subtle handcrafted graph/notebook paper texture */
+      background-image:
+        radial-gradient(rgba(180, 165, 140, 0.25) 1px, transparent 1px),
+        linear-gradient(to right, rgba(214, 203, 182, 0.28) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(214, 203, 182, 0.28) 1px, transparent 1px);
+      background-size: 24px 24px, 48px 48px, 48px 48px;
+      min-height: 100vh;
+      overflow-x: hidden;
+    }
+
+    .font-hand {
+      font-family: 'Patrick Hand', cursive;
+    }
+
+    .font-scribble {
+      font-family: 'Caveat', cursive;
+    }
+
+    /* Hand-drawn sketchbook card border */
+    .sketch-card {
+      background: var(--paper-cream);
+      border: 2.5px solid var(--ink-dark);
+      border-radius: 22px 26px 24px 20px / 24px 20px 26px 22px;
+      box-shadow: 6px 6px 0px var(--ink-dark);
+      position: relative;
+    }
+
+    /* Washi Tape decoration */
+    .washi-tape {
+      position: absolute;
+      width: 96px;
+      height: 26px;
+      background: rgba(251, 113, 133, 0.55);
+      border-left: 1px dashed rgba(38, 34, 30, 0.25);
+      border-right: 1px dashed rgba(38, 34, 30, 0.25);
+      backdrop-filter: blur(2px);
+      z-index: 15;
+      pointer-events: none;
+    }
+
+    /* Sticky Note styling */
+    .sticky-note {
+      background: var(--sticky-yellow);
+      border: 2px solid var(--ink-dark);
+      border-radius: 4px 16px 6px 14px;
+      box-shadow: 4px 4px 0px rgba(38, 34, 30, 0.85);
+      transform: rotate(-1.5deg);
+      transition: transform 0.2s ease;
+    }
+
+    .sticky-note:hover {
+      transform: rotate(0deg) scale(1.01);
+    }
+
+    /* Tactile Hand-Drawn Push Button */
+    .btn-sketch {
+      border: 2.5px solid var(--ink-dark);
+      border-radius: 16px 20px 18px 15px;
+      box-shadow: 4px 4px 0px var(--ink-dark);
+      transition: transform 0.1s ease, box-shadow 0.1s ease, background-color 0.15s ease;
+      cursor: pointer;
+    }
+
+    .btn-sketch:hover {
+      transform: translate(-1px, -1px);
+      box-shadow: 5px 5px 0px var(--ink-dark);
+    }
+
+    .btn-sketch:active {
+      transform: translate(3px, 3px);
+      box-shadow: 1px 1px 0px var(--ink-dark);
+    }
+
+    /* Screen Transitions */
+    .screen {
+      display: none;
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity 0.3s ease, transform 0.3s ease;
+    }
+
+    .screen.active {
+      display: flex;
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Runner Game Canvas Wrapper */
+    #runner-wrapper {
+      position: relative;
+      width: 100%;
+      height: 46vh;
+      min-height: 290px;
+      max-height: 390px;
+      border: 2.5px solid var(--ink-dark);
+      border-radius: 18px;
+      overflow: hidden;
+      background: #fffdf7;
+      box-shadow: inset 0 3px 0 rgba(38, 34, 30, 0.08);
+      touch-action: manipulation;
+    }
+
+    #runnerCanvas {
+      display: block;
+      width: 100%;
+      height: 100%;
+    }
+
+    /* Speech Bubble Popup inside Game */
+    #game-speech-bubble {
+      transition: opacity 0.2s ease, transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    /* Confetti Overlay */
+    #confettiCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      pointer-events: none;
+      z-index: 60;
+    }
+
+    /* Candle Flame Flicker */
+    @keyframes flicker {
+      0%, 100% { transform: scale(1) rotate(-2deg); opacity: 1; }
+      33% { transform: scale(1.08, 0.94) rotate(3deg); opacity: 0.92; }
+      66% { transform: scale(0.95, 1.07) rotate(-1deg); opacity: 1; }
+    }
+
+    .candle-flame {
+      transform-origin: bottom center;
+      animation: flicker 0.65s infinite ease-in-out;
+    }
+
+    @keyframes floatSlow {
+      0%, 100% { transform: translateY(0px) rotate(-2deg); }
+      50% { transform: translateY(-6px) rotate(2deg); }
+    }
+
+    .doodle-float {
+      animation: floatSlow 3.5s infinite ease-in-out;
+    }
+
+    /* Notebook lined paper for the letter */
+    .lined-paper {
+      background-color: #fffdf9;
+      background-image: linear-gradient(to bottom, transparent 31px, #e8dfd1 32px);
+      background-size: 100% 32px;
+      line-height: 32px;
+    }
+
+    .custom-scroll::-webkit-scrollbar {
+      width: 6px;
+    }
+    .custom-scroll::-webkit-scrollbar-thumb {
+      background: #cbd5e1;
+      border-radius: 999px;
+    }
+  </style>
+</head>
+<body class="flex flex-col items-center justify-center min-h-screen p-3 sm:p-6 relative">
+
+  <!-- Confetti Canvas -->
+  <canvas id="confettiCanvas"></canvas>
+
+  <!-- Corner Doodles (Hand-drawn SVG Stars & Squiggles) -->
+  <svg class="fixed top-4 left-4 w-12 h-12 text-amber-400 opacity-75 pointer-events-none hidden sm:block doodle-float" viewBox="0 0 64 64" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+    <path d="M32 6 L38 24 L56 26 L42 38 L46 56 L32 46 L18 56 L22 38 L8 26 L26 24 Z" fill="#fde047" stroke="#26221e"/>
+  </svg>
+
+  <svg class="fixed bottom-5 right-5 w-14 h-14 text-pink-400 opacity-75 pointer-events-none hidden sm:block doodle-float" style="animation-delay: -1.5s;" viewBox="0 0 64 64" fill="none" stroke="#26221e" stroke-width="2.8" stroke-linecap="round">
+    <path d="M12 44 C18 20, 32 52, 40 24 C45 10, 52 34, 56 22" />
+    <circle cx="14" cy="18" r="3" fill="#fb7185"/>
+    <circle cx="50" cy="48" r="3.5" fill="#38bdf8"/>
+  </svg>
+
+  <!-- Top-Right Tiny Utility Buttons (Mute & Edit Note) -->
+  <div class="fixed top-3 right-3 z-50 flex items-center gap-2">
+    <button id="muteBtn" title="Sound On/Off" class="btn-sketch bg-[#fffdf7] p-2.5 text-[#26221e]">
+      <svg id="iconSoundOn" class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <path d="M15.54 8.46a5 5 0 0 1 0 7.07"></path>
+        <path d="M19.07 4.93a10 10 0 0 1 0 14.14"></path>
+      </svg>
+      <svg id="iconSoundOff" class="w-5 h-5 hidden text-stone-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <polygon points="11 5 6 9 2 9 2 15 6 15 11 19 11 5"></polygon>
+        <line x1="23" y1="9" x2="17" y2="15"></line>
+        <line x1="17" y1="9" x2="23" y2="15"></line>
+      </svg>
+    </button>
+
+    <button id="editNoteBtn" title="Edit Birthday Note" class="btn-sketch bg-[#fef08a] p-2.5 text-[#26221e]">
+      <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3" stroke-linecap="round" stroke-linejoin="round">
+        <path d="M12 20h9"></path>
+        <path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"></path>
+      </svg>
+    </button>
+  </div>
+
+  <!-- Main Container -->
+  <main class="w-full max-w-lg z-10 my-auto">
+
+    <!-- ==================== SCREEN 1: HANDCRAFTED WELCOME ==================== -->
+    <section id="screen-welcome" class="screen active flex-col items-center text-center sketch-card p-6 sm:p-8 mt-4">
+      <!-- Top Washi Tape -->
+      <div class="washi-tape -top-3.5 left-1/2 -translate-x-1/2 -rotate-2"></div>
+
+      <span class="inline-block px-3 py-1 rounded-full bg-amber-200/80 border border-[#26221e] text-xs font-bold tracking-wide mb-3">
+        ✏️ made from scratch just for you
+      </span>
+
+      <h1 class="font-scribble text-5xl sm:text-6xl font-bold text-[#26221e] leading-none mb-2">
+        happy birthday mohana!!
+      </h1>
+
+      <p class="font-hand text-xl sm:text-2xl text-[#575049] mb-5">
+        (yes i actually stayed up making a whole game for you, don't let it go to your head)
+      </p>
+
+      <!-- Sticky Note from Sagnik -->
+      <div class="sticky-note w-full p-4 sm:p-5 text-left mb-6 relative">
+        <div class="flex items-center justify-between mb-1.5">
+          <span class="font-scribble text-xl font-bold text-[#26221e]">📌 quick note before you open your card:</span>
+        </div>
+        <p class="font-hand text-lg sm:text-xl text-[#26221e] leading-snug">
+          you can't just skip straight to the birthday wish—first you gotta survive a normal school day, grab <span class="underline decoration-wavy decoration-rose-500 font-bold">12 slices of cake</span>, and answer 3 super serious questions. deal?
+        </p>
+      </div>
+
+      <button id="playNowBtn" class="btn-sketch w-full py-4 px-6 bg-[#fb7185] hover:bg-[#f43f5e] text-white font-hand text-2xl sm:text-3xl font-bold tracking-wide">
+        let's play!! 🎮🎂
+      </button>
+    </section>
+
+    <!-- ==================== SCREEN 2: MOHANA'S CHAOTIC BIRTHDAY DASH ==================== -->
+    <section id="screen-game" class="screen flex-col items-center sketch-card p-4 sm:p-6 mt-3">
+      <div class="washi-tape -top-3.5 left-10 -rotate-3 bg-sky-300/60"></div>
+
+      <!-- Header & Cake Meter -->
+      <div class="w-full flex items-center justify-between gap-2 mb-2.5">
+        <div>
+          <h2 class="font-scribble text-2xl sm:text-3xl font-bold leading-none text-[#26221e]">
+            Mohana's Birthday Dash
+          </h2>
+          <p class="font-hand text-sm sm:text-base text-[#575049]">
+            tap / space to jump (tap twice to double-jump!)
+          </p>
+        </div>
+
+        <div class="bg-[#fef08a] border-2 border-[#26221e] rounded-xl px-3 py-1.5 text-right shadow-[2px_2px_0px_#26221e]">
+          <span class="font-hand text-xs uppercase font-bold block leading-none text-[#575049]">Cake Slices</span>
+          <span class="font-scribble text-2xl font-bold text-[#26221e]">
+            <span id="cakeCountDisplay">0</span> / 12 🍰
+          </span>
+        </div>
+      </div>
+
+      <!-- Progress Bar -->
+      <div class="w-full h-3.5 bg-[#efe7d6] border-2 border-[#26221e] rounded-full overflow-hidden mb-3 p-0.5">
+        <div id="cakeProgressFill" class="h-full bg-gradient-to-r from-[#fb7185] to-[#f59e0b] rounded-full transition-all duration-200" style="width: 0%;"></div>
+      </div>
+
+      <!-- Interactive Canvas Area -->
+      <div id="runner-wrapper">
+        <canvas id="runnerCanvas"></canvas>
+
+        <!-- Hand-drawn Speech Bubble for Mid-Game Banter -->
+        <div id="game-speech-bubble" class="absolute top-3 left-1/2 -translate-x-1/2 bg-white border-2 border-[#26221e] rounded-2xl px-4 py-1.5 shadow-[3px_3px_0px_#26221e] font-hand text-base sm:text-lg font-bold text-[#26221e] opacity-0 pointer-events-none whitespace-nowrap z-20">
+          oof that's literally Monday morning 💀
+        </div>
+
+        <!-- Tap to Jump Mobile Hint Overlay (fades out after first jump) -->
+        <div id="firstJumpHint" class="absolute bottom-14 left-1/2 -translate-x-1/2 bg-[#fef08a]/95 border-2 border-[#26221e] rounded-xl px-3.5 py-1 font-hand text-base font-bold text-[#26221e] pointer-events-none animate-bounce">
+          👆 tap anywhere to jump!
+        </div>
+      </div>
+
+      <!-- Bottom Helper Row -->
+      <div class="w-full mt-3 flex items-center justify-between text-xs sm:text-sm font-hand text-[#575049]">
+        <span>🍰 Cake = +1 | 🧋 Boba = +2 | 📚 Homework = bonk!</span>
+        <button id="skipGameBtn" class="hidden underline font-bold text-rose-600 hover:text-rose-700 cursor-pointer">
+          skip if it's lagging →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 3: RAPID-FIRE FRIEND CHECK ==================== -->
+    <section id="screen-quiz" class="screen flex-col items-center text-center sketch-card p-5 sm:p-7 mt-3">
+      <div class="washi-tape -top-3.5 right-10 rotate-3 bg-emerald-300/60"></div>
+
+      <span id="quizCounterBadge" class="inline-block px-3 py-0.5 rounded-full bg-sky-200 border border-[#26221e] font-hand text-sm font-bold mb-2">
+        question 1 of 3
+      </span>
+
+      <h2 id="quizPromptText" class="font-scribble text-3xl sm:text-4xl font-bold text-[#26221e] leading-tight mb-4">
+        be honest, who actually carries our friendship?
+      </h2>
+
+      <!-- Sticky-Note Choice Cards -->
+      <div id="quizChoicesList" class="w-full flex flex-col gap-3 mb-4">
+        <!-- Populated via JS -->
+      </div>
+
+      <!-- Friend Reaction Note -->
+      <div id="quizFeedbackNote" class="hidden w-full bg-[#fffdf7] border-2 border-dashed border-[#26221e] rounded-2xl p-4 text-left">
+        <p id="quizFeedbackText" class="font-hand text-lg sm:text-xl text-[#26221e] mb-3 leading-snug"></p>
+        <button id="quizContinueBtn" class="btn-sketch w-full py-2.5 px-4 bg-[#bae6fd] hover:bg-[#7dd3fc] font-hand text-xl font-bold text-[#26221e]">
+          next question →
+        </button>
+      </div>
+    </section>
+
+    <!-- ==================== SCREEN 4: INTERACTIVE CAKE & BIRTHDAY NOTE ==================== -->
+    <section id="screen-finale" class="screen flex-col items-center text-center sketch-card p-5 sm:p-7 mt-3">
+      <div class="washi-tape -top-3.5 left-1/2 -translate-x-1/2 rotate-1 bg-amber-300/70"></div>
+
+      <h1 id="cardHeadline" class="font-scribble text-4xl sm:text-5xl font-bold text-[#26221e] leading-none mb-1">
+        Happy Birthday, Mohana!! 🎉
+      </h1>
+
+      <p id="candleInstruction" class="font-hand text-lg sm:text-xl text-rose-600 font-bold mb-2">
+        👇 tap the candles on your cake to blow them out & make a wish!
+      </p>
+
+      <!-- Interactive Hand-Drawn SVG Birthday Cake with 5 Tappable Candles -->
+      <div class="w-full flex justify-center my-1">
+        <svg id="birthdayCakeSvg" class="w-64 sm:w-72 h-44 cursor-pointer overflow-visible" viewBox="0 0 260 175">
+          <!-- Plate -->
+          <ellipse cx="130" cy="158" rx="112" ry="12" fill="#e2e8f0" stroke="#26221e" stroke-width="2.5"/>
+          <!-- Bottom Cake Layer -->
+          <rect x="42" y="112" width="176" height="44" rx="10" fill="#fbcfe8" stroke="#26221e" stroke-width="2.5"/>
+          <!-- Frosting Drips Bottom -->
+          <path d="M42 118 Q56 132 70 118 Q84 134 98 118 Q114 132 130 118 Q146 134 162 118 Q178 132 194 118 Q206 130 218 118" fill="none" stroke="#26221e" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Top Cake Layer -->
+          <rect x="64" y="74" width="132" height="40" rx="10" fill="#fef08a" stroke="#26221e" stroke-width="2.5"/>
+          <!-- Frosting Drips Top -->
+          <path d="M64 82 Q78 96 92 82 Q108 96 124 82 Q140 96 156 82 Q172 96 196 82" fill="none" stroke="#26221e" stroke-width="2.2" stroke-linecap="round"/>
+          <!-- Cute Sprinkles -->
+          <circle cx="90" cy="100" r="2.5" fill="#fb7185"/>
+          <circle cx="120" cy="103" r="2.5" fill="#38bdf8"/>
+          <circle cx="152" cy="99" r="2.5" fill="#a855f7"/>
+          <circle cx="174" cy="103" r="2.5" fill="#fb7185"/>
+          <circle cx="76" cy="140" r="3" fill="#f59e0b"/>
+          <circle cx="112" cy="143" r="3" fill="#38bdf8"/>
+          <circle cx="148" cy="139" r="3" fill="#fb7185"/>
+          <circle cx="182" cy="142" r="3" fill="#10b981"/>
+
+          <!-- 5 Interactive Candles (Populated & controlled by JS) -->
+          <g id="candlesGroup"></g>
+        </svg>
+      </div>
+
+      <!-- Handwritten Lined-Paper Birthday Letter -->
+      <div class="w-full lined-paper border-2 border-[#26221e] rounded-2xl p-4 sm:p-5 text-left shadow-[3px_3px_0px_#26221e] mb-4 max-h-[38vh] overflow-y-auto custom-scroll">
+        <div id="letterParagraphs" class="font-hand text-lg sm:text-xl text-[#26221e] space-y-4">
+          <!-- Populated by JS -->
+        </div>
+
+        <div class="mt-4 pt-2 flex items-center justify-between">
+          <span id="letterSignature" class="font-scribble text-2xl sm:text-3xl font-bold text-[#26221e]">
+            — Sagnik ✌️
+          </span>
+          <span class="font-hand text-sm text-[#575049]">(best classmate tbh)</span>
+        </div>
+      </div>
+
+      <!-- Footer Buttons -->
+      <div class="w-full grid grid-cols-2 gap-3">
+        <button id="relightCandlesBtn" class="btn-sketch py-2.5 px-3 bg-[#fef08a] font-hand text-lg sm:text-xl font-bold text-[#26221e]">
+          relight candles 🕯️
+        </button>
+        <button id="playAgainBtn" class="btn-sketch py-2.5 px-3 bg-[#bbf7d0] font-hand text-lg sm:text-xl font-bold text-[#26221e]">
+          play game again 🔄
+        </button>
+      </div>
+    </section>
+
+  </main>
+
+  <!-- ==================== CUSTOMIZE NOTE MODAL (FOR SAGNIK) ==================== -->
+  <div id="noteEditorModal" class="hidden fixed inset-0 z-50 bg-black/50 backdrop-blur-xs flex items-center justify-center p-4">
+    <div class="sketch-card w-full max-w-md p-5 sm:p-6 text-left">
+      <div class="flex items-center justify-between mb-2">
+        <h3 class="font-scribble text-3xl font-bold text-[#26221e]">✏️ edit your birthday note</h3>
+        <button id="closeModalBtn" class="font-hand text-2xl font-bold px-2 text-[#575049] hover:text-black">&times;</button>
+      </div>
+      <p class="font-hand text-base text-[#575049] mb-3">
+        change anything you want below before sending the page to Mohana!
+      </p>
+
+      <div class="space-y-3">
+        <div>
+          <label class="block font-hand text-base font-bold mb-1">Headline</label>
+          <input id="inputHeadline" type="text" class="w-full border-2 border-[#26221e] rounded-xl bg-white px-3 py-1.5 font-hand text-lg focus:outline-none" />
+        </div>
+
+        <div>
+          <label class="block font-hand text-base font-bold mb-1">Your Message (leave a blank line for new paragraphs)</label>
+          <textarea id="inputBody" rows="5" class="w-full border-2 border-[#26221e] rounded-xl bg-white px-3 py-2 font-hand text-lg leading-snug focus:outline-none"></textarea>
+        </div>
+
+        <div>
+          <label class="block font-hand text-base font-bold mb-1">Sign-off</label>
+          <input id="inputSignature" type="text" class="w-full border-2 border-[#26221e] rounded-xl bg-white px-3 py-1.5 font-hand text-lg focus:outline-none" />
+        </div>
+      </div>
+
+      <div class="flex items-center justify-between gap-2 mt-4">
+        <button id="resetNoteBtn" class="font-hand text-base underline text-[#575049] hover:text-black cursor-pointer">
+          reset to original
+        </button>
+        <button id="saveNoteBtn" class="btn-sketch px-5 py-2 bg-[#fb7185] text-white font-hand text-xl font-bold">
+          save & view card ✨
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    /**
+     * ============================================================================
+     * 1. LIGHTWEIGHT RETRO WEB AUDIO SOUND EFFECTS (Zero external dependencies)
+     * ============================================================================
+     */
+    let isMuted = false;
+    let audioCtx = null;
+
+    function getAudioCtx() {
+      if (!audioCtx) {
+        const AudioContext = window.AudioContext || window.webkitAudioContext;
+        if (AudioContext) audioCtx = new AudioContext();
+      }
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
+      }
+      return audioCtx;
+    }
+
+    function playTone(type) {
+      if (isMuted) return;
+      const ctx = getAudioCtx();
+      if (!ctx) return;
+
+      const now = ctx.currentTime;
+      const osc = ctx.createOscillator();
+      const gain = ctx.createGain();
+      osc.connect(gain);
+      gain.connect(ctx.destination);
+
+      if (type === "jump") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(280, now);
+        osc.frequency.exponentialRampToValueAtTime(560, now + 0.14);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.15);
+        osc.start(now);
+        osc.stop(now + 0.15);
+      } else if (type === "collect") {
+        osc.type = "triangle";
+        osc.frequency.setValueAtTime(523.25, now); // C5
+        osc.frequency.setValueAtTime(659.25, now + 0.06); // E5
+        osc.frequency.setValueAtTime(783.99, now + 0.12); // G5
+        gain.gain.setValueAtTime(0.15, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.22);
+        osc.start(now);
+        osc.stop(now + 0.22);
+      } else if (type === "bonk") {
+        osc.type = "sawtooth";
+        osc.frequency.setValueAtTime(160, now);
+        osc.frequency.exponentialRampToValueAtTime(75, now + 0.22);
+        gain.gain.setValueAtTime(0.13, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.23);
+        osc.start(now);
+        osc.stop(now + 0.23);
+      } else if (type === "pop") {
+        osc.type = "sine";
+        osc.frequency.setValueAtTime(420, now);
+        osc.frequency.exponentialRampToValueAtTime(180, now + 0.08);
+        gain.gain.setValueAtTime(0.14, now);
+        gain.gain.exponentialRampToValueAtTime(0.001, now + 0.09);
+        osc.start(now);
+        osc.stop(now + 0.09);
+      } else if (type === "win") {
+        const notes = [523.25, 659.25, 783.99, 1046.5];
+        notes.forEach((freq, i) => {
+          const o = ctx.createOscillator();
+          const g = ctx.createGain();
+          o.type = "triangle";
+          o.connect(g);
+          g.connect(ctx.destination);
+          o.frequency.setValueAtTime(freq, now + i * 0.1);
+          g.gain.setValueAtTime(0.14, now + i * 0.1);
+          g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.1 + 0.28);
+          o.start(now + i * 0.1);
+          o.stop(now + i * 0.1 + 0.28);
+        });
+      }
+    }
+
+    const muteBtn = document.getElementById("muteBtn");
+    muteBtn.addEventListener("click", () => {
+      isMuted = !isMuted;
+      document.getElementById("iconSoundOn").classList.toggle("hidden", isMuted);
+      document.getElementById("iconSoundOff").classList.toggle("hidden", !isMuted);
+      if (!isMuted) playTone("pop");
+    });
+
+    /**
+     * ============================================================================
+     * 2. SCREEN SWITCHING
+     * ============================================================================
+     */
+    const screens = {
+      welcome: document.getElementById("screen-welcome"),
+      game: document.getElementById("screen-game"),
+      quiz: document.getElementById("screen-quiz"),
+      finale: document.getElementById("screen-finale")
+    };
+
+    function switchScreen(name) {
+      Object.values(screens).forEach((s) => s.classList.remove("active"));
+      screens[name].classList.add("active");
+
+      if (name === "game") {
+        setTimeout(() => {
+          resizeRunner();
+          startRunnerGame();
+        }, 40);
+      } else {
+        stopRunnerGame();
+      }
+
+      if (name === "finale") {
+        buildCakeCandles();
+        playTone("win");
+        fireConfetti(110);
+      }
+    }
+
+    document.getElementById("playNowBtn").addEventListener("click", () => {
+      playTone("pop");
+      switchScreen("game");
+    });
+
+    /**
+     * ============================================================================
+     * 3. STAGE 1: "MOHANA'S CHAOTIC BIRTHDAY DASH" (Side-Scrolling Runner)
+     * ============================================================================
+     */
+    const runnerWrapper = document.getElementById("runner-wrapper");
+    const runnerCanvas = document.getElementById("runnerCanvas");
+    const rCtx = runnerCanvas.getContext("2d");
+
+    const cakeCountDisplay = document.getElementById("cakeCountDisplay");
+    const cakeProgressFill = document.getElementById("cakeProgressFill");
+    const speechBubble = document.getElementById("game-speech-bubble");
+    const firstJumpHint = document.getElementById("firstJumpHint");
+    const skipGameBtn = document.getElementById("skipGameBtn");
+
+    let runnerRunning = false;
+    let runnerAnimId = null;
+    let cakesCollected = 0;
+    const CAKES_GOAL = 12;
+    let streakCount = 0;
+    let gameSpeed = 4.6;
+    let groundY = 230;
+    let spawnTimer = 0;
+    let gameElapsed = 0;
+    let bubbleTimer = null;
+    let invulnerableFrames = 0;
+
+    // Mohana character state
+    const mohana = {
+      x: 56,
+      y: 180,
+      width: 38,
+      height: 46,
+      vy: 0,
+      gravity: 0.62,
+      jumpStrength: -11.4,
+      jumpsUsed: 0,
+      maxJumps: 2,
+      runCycle: 0
+    };
+
+    let obstacles = [];
+    let collectibles = [];
+    let popTexts = [];
+    let clouds = [
+      { x: 80, y: 42, scale: 0.9 },
+      { x: 260, y: 65, scale: 0.75 },
+      { x: 430, y: 36, scale: 1.0 }
+    ];
+
+    const BONK_QUOTES = [
+      "oof that's literally Monday morning 💀",
+      "watch out!! homework jumpscare 📚",
+      "bro tripped over a pop quiz 😭",
+      "not the 7am alarm clock!! ⏰",
+      "jump over the syllabus Mohana!!"
+    ];
+
+    const STREAK_QUOTES = [
+      "okay pro gamer?? 🔥",
+      "carrying the whole class fr 👑",
+      "main character reflexes ✨",
+      "boba boost activated 🧋⚡",
+      "too easy for Mohana!!"
+    ];
+
+    function showSpeechBubble(text, isWarning = false) {
+      speechBubble.textContent = text;
+      speechBubble.style.backgroundColor = isWarning ? "#ffe4e6" : "#fef08a";
+      speechBubble.style.opacity = "1";
+      speechBubble.style.transform = "translate(-50%, 0) scale(1)";
+
+      clearTimeout(bubbleTimer);
+      bubbleTimer = setTimeout(() => {
+        speechBubble.style.opacity = "0";
+        speechBubble.style.transform = "translate(-50%, -6px) scale(0.95)";
+      }, 1500);
+    }
+
+    function resizeRunner() {
+      const rect = runnerWrapper.getBoundingClientRect();
+      runnerCanvas.width = rect.width;
+      runnerCanvas.height = rect.height;
+      groundY = runnerCanvas.height - 46;
+      if (mohana.y > groundY - mohana.height) {
+        mohana.y = groundY - mohana.height;
+      }
+    }
+
+    window.addEventListener("resize", () => {
+      if (runnerRunning) resizeRunner();
+    });
+
+    function updateCakeMeter() {
+      const clamped = Math.min(CAKES_GOAL, Math.max(0, cakesCollected));
+      cakeCountDisplay.textContent = clamped;
+      cakeProgressFill.style.width = ((clamped / CAKES_GOAL) * 100) + "%";
+    }
+
+    function triggerJump() {
+      if (!runnerRunning) return;
+      firstJumpHint.classList.add("hidden");
+      if (mohana.jumpsUsed < mohana.maxJumps) {
+        mohana.vy = mohana.jumpStrength * (mohana.jumpsUsed === 1 ? 0.9 : 1);
+        mohana.jumpsUsed++;
+        playTone("jump");
+        // Little jump puff
+        popTexts.push({
+          x: mohana.x + 18,
+          y: mohana.y + mohana.height,
+          text: mohana.jumpsUsed === 2 ? "double jump! ✨" : "hop!",
+          vy: -1.1,
+          alpha: 0.9,
+          color: "#575049"
+        });
+      }
+    }
+
+    runnerWrapper.addEventListener("pointerdown", (e) => {
+      e.preventDefault();
+      triggerJump();
+    });
+
+    window.addEventListener("keydown", (e) => {
+      if (runnerRunning && (e.code === "Space" || e.code === "ArrowUp" || e.key === "w" || e.key === "W")) {
+        e.preventDefault();
+        triggerJump();
+      }
+    });
+
+    function startRunnerGame() {
+      cakesCollected = 0;
+      streakCount = 0;
+      gameSpeed = 4.5;
+      obstacles = [];
+      collectibles = [];
+      popTexts = [];
+      spawnTimer = 0;
+      gameElapsed = 0;
+      invulnerableFrames = 0;
+      mohana.y = groundY - mohana.height;
+      mohana.vy = 0;
+      mohana.jumpsUsed = 0;
+      firstJumpHint.classList.remove("hidden");
+      skipGameBtn.classList.add("hidden");
+      updateCakeMeter();
+
+      runnerRunning = true;
+      if (runnerAnimId) cancelAnimationFrame(runnerAnimId);
+      runnerAnimId = requestAnimationFrame(runnerLoop);
+    }
+
+    function stopRunnerGame() {
+      runnerRunning = false;
+      if (runnerAnimId) cancelAnimationFrame(runnerAnimId);
+    }
+
+    function spawnRunnerEntities() {
+      const startX = runnerCanvas.width + 40;
+      const roll = Math.random();
+
+      if (roll < 0.48) {
+        // Spawn a ground obstacle + a tempting cake slice arcing above it!
+        const types = [
+          { label: "HOMEWORK", emoji: "📚", w: 34, h: 36 },
+          { label: "POP QUIZ", emoji: "📝", w: 32, h: 34 },
+          { label: "7AM ALARM", emoji: "⏰", w: 32, h: 32 },
+          { label: "TEACHER GLARE", emoji: "👀", w: 34, h: 32 }
+        ];
+        const chosen = types[Math.floor(Math.random() * types.length)];
+        obstacles.push({
+          x: startX,
+          y: groundY - chosen.h,
+          width: chosen.w,
+          height: chosen.h,
+          emoji: chosen.emoji,
+          label: chosen.label
+        });
+
+        // Floating cake right over the obstacle to reward jumping
+        collectibles.push({
+          x: startX + 8,
+          y: groundY - chosen.h - 56,
+          radius: 16,
+          emoji: "🍰",
+          value: 1,
+          bobOffset: Math.random() * Math.PI * 2
+        });
+      } else {
+        // Spawn a fun cluster of cakes / boba / golden star
+        const isBoba = Math.random() < 0.28;
+        const heightOffset = Math.random() < 0.5 ? 42 : 95;
+        collectibles.push({
+          x: startX,
+          y: groundY - heightOffset,
+          radius: 17,
+          emoji: isBoba ? "🧋" : (Math.random() < 0.25 ? "⭐" : "🍰"),
+          value: isBoba ? 2 : 1,
+          bobOffset: Math.random() * Math.PI * 2
+        });
+      }
+    }
+
+    function drawDoodleCloud(x, y, scale) {
+      rCtx.save();
+      rCtx.translate(x, y);
+      rCtx.scale(scale, scale);
+      rCtx.fillStyle = "#ffffff";
+      rCtx.strokeStyle = "#26221e";
+      rCtx.lineWidth = 2;
+      rCtx.beginPath();
+      rCtx.arc(0, 0, 14, Math.PI * 0.5, Math.PI * 1.5);
+      rCtx.arc(16, -6, 16, Math.PI * 1, Math.PI * 2);
+      rCtx.arc(34, 0, 13, Math.PI * 1.5, Math.PI * 0.5);
+      rCtx.closePath();
+      rCtx.fill();
+      rCtx.stroke();
+      rCtx.restore();
+    }
+
+    function drawMohanaCharacter() {
+      const cx = mohana.x + mohana.width / 2;
+      const cy = mohana.y + mohana.height / 2;
+
+      rCtx.save();
+      // Blink slightly if just bonked
+      if (invulnerableFrames > 0 && Math.floor(invulnerableFrames / 4) % 2 === 0) {
+        rCtx.globalAlpha = 0.45;
+      }
+
+      // Little running legs animation
+      const onGround = mohana.y >= groundY - mohana.height - 1;
+      const legSwing = onGround ? Math.sin(mohana.runCycle) * 6 : 5;
+
+      rCtx.strokeStyle = "#26221e";
+      rCtx.lineWidth = 3;
+      rCtx.lineCap = "round";
+
+      // Left & Right Legs
+      rCtx.beginPath();
+      rCtx.moveTo(cx - 6, mohana.y + mohana.height - 10);
+      rCtx.lineTo(cx - 6 - legSwing, mohana.y + mohana.height);
+      rCtx.moveTo(cx + 6, mohana.y + mohana.height - 10);
+      rCtx.lineTo(cx + 6 + legSwing, mohana.y + mohana.height);
+      rCtx.stroke();
+
+      // Cute hoodie body
+      rCtx.fillStyle = "#fb7185";
+      rCtx.beginPath();
+      rCtx.roundRect(mohana.x + 5, mohana.y + 18, mohana.width - 10, 20, 8);
+      rCtx.fill();
+      rCtx.stroke();
+
+      // Head
+      rCtx.fillStyle = "#fde68a";
+      rCtx.beginPath();
+      rCtx.arc(cx, mohana.y + 12, 12, 0, Math.PI * 2);
+      rCtx.fill();
+      rCtx.stroke();
+
+      // Cute Eyes & Happy Smile
+      rCtx.fillStyle = "#26221e";
+      rCtx.beginPath();
+      rCtx.arc(cx + 3, mohana.y + 10, 1.8, 0, Math.PI * 2);
+      rCtx.arc(cx + 8, mohana.y + 10, 1.8, 0, Math.PI * 2);
+      rCtx.fill();
+
+      rCtx.beginPath();
+      rCtx.arc(cx + 5.5, mohana.y + 13.5, 3, 0.1 * Math.PI, 0.9 * Math.PI);
+      rCtx.stroke();
+
+      // Birthday Party Hat on top!
+      rCtx.fillStyle = "#38bdf8";
+      rCtx.beginPath();
+      rCtx.moveTo(cx - 7, mohana.y + 2);
+      rCtx.lineTo(cx + 1, mohana.y - 13);
+      rCtx.lineTo(cx + 7, mohana.y + 2);
+      rCtx.closePath();
+      rCtx.fill();
+      rCtx.stroke();
+
+      // Pom-pom on party hat
+      rCtx.fillStyle = "#facc15";
+      rCtx.beginPath();
+      rCtx.arc(cx + 1, mohana.y - 14, 3.2, 0, Math.PI * 2);
+      rCtx.fill();
+      rCtx.stroke();
+
+      rCtx.restore();
+    }
+
+    function runnerLoop() {
+      if (!runnerRunning) return;
+
+      gameElapsed++;
+      if (gameElapsed === 1100) {
+        skipGameBtn.classList.remove("hidden");
+      }
+
+      if (invulnerableFrames > 0) invulnerableFrames--;
+
+      // Physics update
+      mohana.vy += mohana.gravity;
+      mohana.y += mohana.vy;
+
+      if (mohana.y >= groundY - mohana.height) {
+        mohana.y = groundY - mohana.height;
+        mohana.vy = 0;
+        mohana.jumpsUsed = 0;
+        mohana.runCycle += 0.32;
+      }
+
+      // Gentle speed scaling
+      gameSpeed = 4.5 + (cakesCollected / CAKES_GOAL) * 1.4;
+
+      // Spawn logic
+      spawnTimer--;
+      if (spawnTimer <= 0) {
+        spawnRunnerEntities();
+        spawnTimer = Math.floor(68 + Math.random() * 36);
+      }
+
+      // Clear & Draw Sky + Notebook Lines
+      rCtx.clearRect(0, 0, runnerCanvas.width, runnerCanvas.height);
+
+      // Soft sun doodle in top-right
+      rCtx.fillStyle = "#fde047";
+      rCtx.strokeStyle = "#26221e";
+      rCtx.lineWidth = 2;
+      rCtx.beginPath();
+      rCtx.arc(runnerCanvas.width - 48, 42, 18, 0, Math.PI * 2);
+      rCtx.fill();
+      rCtx.stroke();
+
+      // Moving Clouds
+      clouds.forEach((c) => {
+        c.x -= gameSpeed * 0.25;
+        if (c.x < -60) c.x = runnerCanvas.width + 50;
+        drawDoodleCloud(c.x, c.y, c.scale);
+      });
+
+      // Hand-drawn Ground Line & Grass Scribbles
+      rCtx.fillStyle = "#bbf7d0";
+      rCtx.fillRect(0, groundY, runnerCanvas.width, runnerCanvas.height - groundY);
+
+      rCtx.strokeStyle = "#26221e";
+      rCtx.lineWidth = 2.5;
+      rCtx.beginPath();
+      rCtx.moveTo(0, groundY);
+      rCtx.lineTo(runnerCanvas.width, groundY);
+      rCtx.stroke();
+
+      // Ground hash marks moving left
+      const scrollOffset = (gameElapsed * gameSpeed) % 36;
+      rCtx.lineWidth = 1.8;
+      for (let gx = -scrollOffset; gx < runnerCanvas.width; gx += 36) {
+        rCtx.beginPath();
+        rCtx.moveTo(gx, groundY + 8);
+        rCtx.lineTo(gx - 8, groundY + 18);
+        rCtx.stroke();
+      }
+
+      // Update & Draw Collectibles (Cakes & Boba)
+      for (let i = collectibles.length - 1; i >= 0; i--) {
+        const item = collectibles[i];
+        item.x -= gameSpeed;
+        const bobY = item.y + Math.sin(gameElapsed * 0.1 + item.bobOffset) * 4;
+
+        // Soft glow ring behind cake
+        rCtx.fillStyle = "rgba(254, 240, 138, 0.75)";
+        rCtx.beginPath();
+        rCtx.arc(item.x, bobY, 17, 0, Math.PI * 2);
+        rCtx.fill();
+
+        rCtx.font = "24px sans-serif";
+        rCtx.textAlign = "center";
+        rCtx.textBaseline = "middle";
+        rCtx.fillText(item.emoji, item.x, bobY);
+
+        // Check collection
+        const dx = (mohana.x + mohana.width / 2) - item.x;
+        const dy = (mohana.y + mohana.height / 2) - bobY;
+        if (Math.hypot(dx, dy) < 30) {
+          cakesCollected += item.value;
+          streakCount++;
+          playTone("collect");
+          updateCakeMeter();
+
+          popTexts.push({
+            x: item.x,
+            y: bobY - 12,
+            text: item.value === 2 ? "+2 boba! 🧋" : "+1 cake! 🍰",
+            vy: -1.5,
+            alpha: 1,
+            color: "#d97706"
+          });
+
+          if (streakCount % 3 === 0) {
+            const quote = STREAK_QUOTES[Math.floor(Math.random() * STREAK_QUOTES.length)];
+            showSpeechBubble(quote, false);
+          }
+
+          collectibles.splice(i, 1);
+
+          // Check Goal Reached!
+          if (cakesCollected >= CAKES_GOAL) {
+            runnerRunning = false;
+            playTone("win");
+            fireConfetti(65);
+            showSpeechBubble("12/12 CAKES SECURED!! 🎉", false);
+            setTimeout(() => {
+              initFriendCheck();
+              switchScreen("quiz");
+            }, 850);
+            return;
+          }
+          continue;
+        }
+
+        if (item.x < -35) collectibles.splice(i, 1);
+      }
+
+      // Update & Draw Obstacles (Homework, Pop Quiz, Alarm)
+      for (let i = obstacles.length - 1; i >= 0; i--) {
+        const obs = obstacles[i];
+        obs.x -= gameSpeed;
+
+        // Sketchy box around obstacle
+        rCtx.fillStyle = "#fee2e2";
+        rCtx.strokeStyle = "#26221e";
+        rCtx.lineWidth = 2;
+        rCtx.beginPath();
+        rCtx.roundRect(obs.x, obs.y, obs.width, obs.height, 8);
+        rCtx.fill();
+        rCtx.stroke();
+
+        rCtx.font = "22px sans-serif";
+        rCtx.textAlign = "center";
+        rCtx.textBaseline = "middle";
+        rCtx.fillText(obs.emoji, obs.x + obs.width / 2, obs.y + obs.height / 2 + 1);
+
+        // Forgiving hitbox collision
+        const pad = 6;
+        const overlapX = mohana.x + mohana.width - pad > obs.x + pad && mohana.x + pad < obs.x + obs.width - pad;
+        const overlapY = mohana.y + mohana.height - pad > obs.y + pad && mohana.y + pad < obs.y + obs.height - pad;
+
+        if (overlapX && overlapY && invulnerableFrames === 0) {
+          invulnerableFrames = 45;
+          streakCount = 0;
+          cakesCollected = Math.max(0, cakesCollected - 1);
+          updateCakeMeter();
+          playTone("bonk");
+
+          const bonkQuote = BONK_QUOTES[Math.floor(Math.random() * BONK_QUOTES.length)];
+          showSpeechBubble(bonkQuote, true);
+
+          popTexts.push({
+            x: mohana.x + 15,
+            y: mohana.y - 10,
+            text: "bonk! -1 🍰",
+            vy: -1.4,
+            alpha: 1,
+            color: "#e11d48"
+          });
+        }
+
+        if (obs.x < -50) obstacles.splice(i, 1);
+      }
+
+      // Draw Mohana
+      drawMohanaCharacter();
+
+      // Floating Pop Texts
+      for (let i = popTexts.length - 1; i >= 0; i--) {
+        const pt = popTexts[i];
+        pt.y += pt.vy;
+        pt.alpha -= 0.024;
+        if (pt.alpha <= 0) {
+          popTexts.splice(i, 1);
+          continue;
+        }
+        rCtx.save();
+        rCtx.globalAlpha = pt.alpha;
+        rCtx.fillStyle = pt.color;
+        rCtx.font = "bold 16px 'Patrick Hand', cursive";
+        rCtx.textAlign = "center";
+        rCtx.fillText(pt.text, pt.x, pt.y);
+        rCtx.restore();
+      }
+
+      runnerAnimId = requestAnimationFrame(runnerLoop);
+    }
+
+    skipGameBtn.addEventListener("click", () => {
+      playTone("pop");
+      initFriendCheck();
+      switchScreen("quiz");
+    });
+
+    /**
+     * ============================================================================
+     * 4. STAGE 2: RAPID-FIRE FRIEND CHECK (Sticky Note Cards)
+     * ============================================================================
+     */
+    const FRIEND_QUESTIONS = [
+      {
+        prompt: "be honest, who actually carries our friendship?",
+        choices: [
+          {
+            label: "obviously me (Mohana) 👑",
+            bg: "#fbcfe8",
+            reply: "okay fine i'll let you claim this one ONLY because it's your birthday... (even though we both know the truth 👀)"
+          },
+          {
+            label: "Sagnik, 100% no debate 😎",
+            bg: "#fef08a",
+            reply: "finally some pure honesty!! zero lies detected, you're officially my favorite sister in class."
+          },
+          {
+            label: "we literally share 1 braincell 🤝",
+            bg: "#bae6fd",
+            reply: "painfully accurate. and half the time during class neither of us knows who has custody of it."
+          }
+        ]
+      },
+      {
+        prompt: "what's your actual birthday mood today?",
+        choices: [
+          {
+            label: "main character energy all day ✨",
+            bg: "#fef08a",
+            reply: "as you should!! today everyone has to listen to your playlist and agree with your takes."
+          },
+          {
+            label: "just here for the cake & food 🎂",
+            bg: "#bbf7d0",
+            reply: "respect. honestly the most valid reason to celebrate anything."
+          },
+          {
+            label: "annoyed that i still have school/work 😩",
+            bg: "#fbcfe8",
+            reply: "huge mood, ignore the boring stuff today—you officially have a birthday pass to do the bare minimum."
+          }
+        ]
+      },
+      {
+        prompt: "ready to light your birthday cake & read your note?",
+        choices: [
+          {
+            label: "yes!! show me the cake 🕯️🎂",
+            bg: "#bbf7d0",
+            reply: "coming right up!! make sure you actually blow out all 5 candles."
+          },
+          {
+            label: "took you long enough 🙄",
+            bg: "#bae6fd",
+            reply: "zero patience as always 😂 alright alright, here's your card!"
+          }
+        ]
+      }
+    ];
+
+    let qIdx = 0;
+    const quizCounterBadge = document.getElementById("quizCounterBadge");
+    const quizPromptText = document.getElementById("quizPromptText");
+    const quizChoicesList = document.getElementById("quizChoicesList");
+    const quizFeedbackNote = document.getElementById("quizFeedbackNote");
+    const quizFeedbackText = document.getElementById("quizFeedbackText");
+    const quizContinueBtn = document.getElementById("quizContinueBtn");
+
+    function initFriendCheck() {
+      qIdx = 0;
+      renderFriendQuestion();
+    }
+
+    function renderFriendQuestion() {
+      const item = FRIEND_QUESTIONS[qIdx];
+      quizCounterBadge.textContent = `question ${qIdx + 1} of ${FRIEND_QUESTIONS.length}`;
+      quizPromptText.textContent = item.prompt;
+      quizFeedbackNote.classList.add("hidden");
+      quizChoicesList.innerHTML = "";
+
+      item.choices.forEach((choice, i) => {
+        const btn = document.createElement("button");
+        btn.className = "btn-sketch w-full text-left px-4 py-3 font-hand text-xl text-[#26221e] flex items-center justify-between";
+        btn.style.backgroundColor = choice.bg;
+        btn.style.transform = i % 2 === 0 ? "rotate(-0.6deg)" : "rotate(0.6deg)";
+        btn.innerHTML = `<span>${choice.label}</span><span class="text-sm opacity-70">tap ✎</span>`;
+
+        btn.addEventListener("click", () => {
+          playTone("pop");
+          Array.from(quizChoicesList.children).forEach((b, idx) => {
+            b.disabled = true;
+            if (idx !== i) b.style.opacity = "0.45";
+          });
+          quizFeedbackText.textContent = choice.reply;
+          quizContinueBtn.textContent = qIdx === FRIEND_QUESTIONS.length - 1
+            ? "open my birthday card!! 🎂✨"
+            : "next question →";
+          quizFeedbackNote.classList.remove("hidden");
+        });
+
+        quizChoicesList.appendChild(btn);
+      });
+    }
+
+    quizContinueBtn.addEventListener("click", () => {
+      playTone("pop");
+      if (qIdx < FRIEND_QUESTIONS.length - 1) {
+        qIdx++;
+        renderFriendQuestion();
+      } else {
+        switchScreen("finale");
+      }
+    });
+
+    /**
+     * ============================================================================
+     * 5. FINALE: INTERACTIVE TAPPABLE CANDLES & CONFETTI
+     * ============================================================================
+     */
+    const candlesGroup = document.getElementById("candlesGroup");
+    const candleInstruction = document.getElementById("candleInstruction");
+    let litCandles = [true, true, true, true, true];
+
+    function buildCakeCandles() {
+      litCandles = [true, true, true, true, true];
+      candleInstruction.textContent = "👇 tap each candle on your cake to blow it out & make a wish!";
+      candleInstruction.className = "font-hand text-lg sm:text-xl text-rose-600 font-bold mb-2";
+      renderCandlesSvg();
+    }
+
+    function renderCandlesSvg() {
+      candlesGroup.innerHTML = "";
+      const positions = [84, 107, 130, 153, 176];
+      const colors = ["#fb7185", "#38bdf8", "#a855f7", "#34d399", "#f59e0b"];
+
+      positions.forEach((cx, index) => {
+        const g = document.createElementNS("http://www.w3.org/2000/svg", "g");
+        g.style.cursor = "pointer";
+
+        // Invisible larger tap target for easy mobile tapping
+        const hitBox = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        hitBox.setAttribute("x", cx - 11);
+        hitBox.setAttribute("y", 22);
+        hitBox.setAttribute("width", 22);
+        hitBox.setAttribute("height", 55);
+        hitBox.setAttribute("fill", "transparent");
+        g.appendChild(hitBox);
+
+        // Candle Stick
+        const stick = document.createElementNS("http://www.w3.org/2000/svg", "rect");
+        stick.setAttribute("x", cx - 4);
+        stick.setAttribute("y", 46);
+        stick.setAttribute("width", 8);
+        stick.setAttribute("height", 28);
+        stick.setAttribute("rx", 3);
+        stick.setAttribute("fill", colors[index]);
+        stick.setAttribute("stroke", "#26221e");
+        stick.setAttribute("stroke-width", "2");
+        g.appendChild(stick);
+
+        // Wick
+        const wick = document.createElementNS("http://www.w3.org/2000/svg", "line");
+        wick.setAttribute("x1", cx);
+        wick.setAttribute("y1", 46);
+        wick.setAttribute("x2", cx);
+        wick.setAttribute("y2", 40);
+        wick.setAttribute("stroke", "#26221e");
+        wick.setAttribute("stroke-width", "2");
+        g.appendChild(wick);
+
+        if (litCandles[index]) {
+          // Glowing Flame
+          const flame = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          flame.setAttribute("d", `M ${cx} 22 Q ${cx + 8} 33 ${cx} 40 Q ${cx - 8} 33 ${cx} 22 Z`);
+          flame.setAttribute("fill", "#facc15");
+          flame.setAttribute("stroke", "#ea580c");
+          flame.setAttribute("stroke-width", "1.5");
+          flame.classList.add("candle-flame");
+          flame.style.animationDelay = `${index * 0.12}s`;
+          g.appendChild(flame);
+        } else {
+          // Little puff of smoke
+          const smoke = document.createElementNS("http://www.w3.org/2000/svg", "path");
+          smoke.setAttribute("d", `M ${cx} 38 Q ${cx - 4} 31 ${cx + 2} 25`);
+          smoke.setAttribute("fill", "none");
+          smoke.setAttribute("stroke", "#94a3b8");
+          smoke.setAttribute("stroke-width", "1.8");
+          smoke.setAttribute("stroke-linecap", "round");
+          g.appendChild(smoke);
+        }
+
+        g.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (litCandles[index]) {
+            litCandles[index] = false;
+            playTone("pop");
+            renderCandlesSvg();
+
+            if (litCandles.every((c) => !c)) {
+              playTone("win");
+              fireConfetti(140);
+              candleInstruction.textContent = "✨ wish locked in!! happy birthday Mohana!! ✨";
+              candleInstruction.className = "font-hand text-lg sm:text-xl text-emerald-700 font-bold mb-2";
+            }
+          }
+        });
+
+        candlesGroup.appendChild(g);
+      });
+    }
+
+    document.getElementById("relightCandlesBtn").addEventListener("click", () => {
+      playTone("pop");
+      buildCakeCandles();
+    });
+
+    document.getElementById("playAgainBtn").addEventListener("click", () => {
+      playTone("pop");
+      switchScreen("welcome");
+    });
+
+    /**
+     * ============================================================================
+     * 6. CONFETTI BURST ENGINE
+     * ============================================================================
+     */
+    const confettiCanvas = document.getElementById("confettiCanvas");
+    const cCtx = confettiCanvas.getContext("2d");
+    let confettiPieces = [];
+    let confettiActive = false;
+
+    function resizeConfetti() {
+      confettiCanvas.width = window.innerWidth;
+      confettiCanvas.height = window.innerHeight;
+    }
+    resizeConfetti();
+    window.addEventListener("resize", resizeConfetti);
+
+    const SCRAPBOOK_COLORS = ["#fb7185", "#facc15", "#38bdf8", "#a855f7", "#34d399", "#fb923c"];
+
+    function fireConfetti(amount = 90) {
+      for (let i = 0; i < amount; i++) {
+        confettiPieces.push({
+          x: confettiCanvas.width * (0.15 + Math.random() * 0.7),
+          y: confettiCanvas.height * 0.42,
+          vx: (Math.random() - 0.5) * 13,
+          vy: -5 - Math.random() * 9,
+          w: 7 + Math.random() * 6,
+          h: 5 + Math.random() * 5,
+          color: SCRAPBOOK_COLORS[Math.floor(Math.random() * SCRAPBOOK_COLORS.length)],
+          angle: Math.random() * 360,
+          spin: (Math.random() - 0.5) * 11,
+          grav: 0.25 + Math.random() * 0.1
+        });
+      }
+      if (!confettiActive) {
+        confettiActive = true;
+        requestAnimationFrame(renderConfetti);
+      }
+    }
+
+    function renderConfetti() {
+      cCtx.clearRect(0, 0, confettiCanvas.width, confettiCanvas.height);
+      for (let i = confettiPieces.length - 1; i >= 0; i--) {
+        const p = confettiPieces[i];
+        p.vx *= 0.985;
+        p.vy += p.grav;
+        p.x += p.vx;
+        p.y += p.vy;
+        p.angle += p.spin;
+
+        if (p.y > confettiCanvas.height + 20) {
+          confettiPieces.splice(i, 1);
+          continue;
+        }
+
+        cCtx.save();
+        cCtx.translate(p.x, p.y);
+        cCtx.rotate((p.angle * Math.PI) / 180);
+        cCtx.fillStyle = p.color;
+        cCtx.strokeStyle = "#26221e";
+        cCtx.lineWidth = 1;
+        cCtx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.strokeRect(-p.w / 2, -p.h / 2, p.w, p.h);
+        cCtx.restore();
+      }
+
+      if (confettiPieces.length > 0) {
+        requestAnimationFrame(renderConfetti);
+      } else {
+        confettiActive = false;
+      }
+    }
+
+    /**
+     * ============================================================================
+     * 7. EDITABLE BIRTHDAY NOTE (Stored in localStorage so Sagnik can tweak it)
+     * ============================================================================
+     */
+    const DEFAULT_CARD = {
+      headline: "Happy Birthday, Mohana!! 🎉",
+      body: `yo Mohana,\n\nokay first of all, congrats on actually beating the game without tripping over every single homework stack.\n\n50% honesty first: you're dramatic, you complain about boring classes way too much, and half the time we're sharing one braincell that's on 2% battery.\n\nnow the real 50%: having you as my adopted sister in class genuinely makes school ten times better. thanks for always having my back, laughing at my dumb jokes, and just being one of the realest friends I've got.\n\nhave the best birthday ever Mohana—eat way too much cake and ignore all school stress today!`,
+      signature: "— Sagnik ✌️"
+    };
+
+    const NOTE_STORAGE_KEY = "mohana_handmade_birthday_note_v1";
+
+    function getSavedNote() {
+      try {
+        const raw = localStorage.getItem(NOTE_STORAGE_KEY);
+        if (raw) return JSON.parse(raw);
+      } catch (e) {}
+      return { ...DEFAULT_CARD };
+    }
+
+    function applyNoteToCard(note) {
+      document.getElementById("cardHeadline").textContent = note.headline;
+      document.getElementById("letterSignature").textContent = note.signature;
+
+      const container = document.getElementById("letterParagraphs");
+      container.innerHTML = "";
+      note.body.split(/\n\s*\n/).forEach((para, idx) => {
+        const p = document.createElement("p");
+        p.textContent = para.trim();
+        if (idx === 0) p.className = "font-bold text-rose-600 text-xl";
+        container.appendChild(p);
+      });
+    }
+
+    let activeNote = getSavedNote();
+    applyNoteToCard(activeNote);
+
+    const noteEditorModal = document.getElementById("noteEditorModal");
+    const inputHeadline = document.getElementById("inputHeadline");
+    const inputBody = document.getElementById("inputBody");
+    const inputSignature = document.getElementById("inputSignature");
+
+    document.getElementById("editNoteBtn").addEventListener("click", () => {
+      playTone("pop");
+      inputHeadline.value = activeNote.headline;
+      inputBody.value = activeNote.body;
+      inputSignature.value = activeNote.signature;
+      noteEditorModal.classList.remove("hidden");
+    });
+
+    document.getElementById("closeModalBtn").addEventListener("click", () => {
+      noteEditorModal.classList.add("hidden");
+    });
+
+    document.getElementById("resetNoteBtn").addEventListener("click", () => {
+      activeNote = { ...DEFAULT_CARD };
+      inputHeadline.value = activeNote.headline;
+      inputBody.value = activeNote.body;
+      inputSignature.value = activeNote.signature;
+      try {
+        localStorage.removeItem(NOTE_STORAGE_KEY);
+      } catch (e) {}
+      applyNoteToCard(activeNote);
+    });
+
+    document.getElementById("saveNoteBtn").addEventListener("click", () => {
+      playTone("collect");
+      activeNote = {
+        headline: inputHeadline.value.trim() || DEFAULT_CARD.headline,
+        body: inputBody.value.trim() || DEFAULT_CARD.body,
+        signature: inputSignature.value.trim() || DEFAULT_CARD.signature
+      };
+      try {
+        localStorage.setItem(NOTE_STORAGE_KEY, JSON.stringify(activeNote));
+      } catch (e) {}
+      applyNoteToCard(activeNote);
+      noteEditorModal.classList.add("hidden");
+      switchScreen("finale");
+    });
+  </script>
+</body>
+</html>
